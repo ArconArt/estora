@@ -3646,7 +3646,7 @@ function renderAuth(){
   const s=APP.authScreen, busy=APP.authBusy, d=busy?' disabled':'';
   if(s==='register') return authShell('Create your ARCON account','One account for ESTORA, the ARCON website and every ARCON product. Seven days free — no card needed.',
     authMsg()+oauthButtons()+`<form data-form="register" novalidate>
-      ${fld2('rg-org','Company name','text','e.g. Top Factory for Furniture &amp; Wood Works','autocomplete="organization"')}
+      ${fld2('rg-org','Company name','text','e.g. ORCHE Construction','autocomplete="organization"')}
       ${fld2('rg-name','Your full name','text','Full name','autocomplete="name"')}
       ${fld2('rg-email','Email','email','you@company.com','autocomplete="username"')}
       ${fld2('rg-pass','Choose a password','password','At least 8 characters','autocomplete="new-password"')}
@@ -3681,7 +3681,7 @@ function renderNoAccount(){
   const owner=APP.who && APP.who.isOwner ? `<button class="btn sm" data-act="owner-only">${icon('shield')}<span>Open the Owner panel</span></button>`:'';
   return authShell('One more step',`Signed in as <b>${esc(email)}</b>.`,
     authMsg()+`<p class="authnote">Finish setting up your account — your company name appears on your exports.</p>
-      <form data-form="makeorg" novalidate>${fld2('no-org','Company name','text','e.g. Top Factory','autocomplete="organization"')}
+      <form data-form="makeorg" novalidate>${fld2('no-org','Company name','text','e.g. ORCHE','autocomplete="organization"')}
         ${fld2('no-name','Your full name','text','Full name','autocomplete="name"')}
         <button class="btn pri authgo" type="submit">${icon('building')}<span>Start my 7-day free trial</span></button></form>`,
     `${owner}<button class="btn sm" data-act="signout">Sign out</button>`);
