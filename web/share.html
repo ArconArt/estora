@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<title>Shared document · ESTORA</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1c1c1a;--ink2:#5b5b55;--line:#e3e2dc;--acc:#F6891E;--crit:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#f1f0ea;--ink2:#a9a8a0;--line:#33322e;--crit:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 16px}
+main{max-width:960px;margin:0 auto}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--ink2)}table{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--ink2);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}.tot td{font-weight:700}.wm{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;
+font-size:42px;font-weight:800;color:rgba(128,128,128,.08);transform:rotate(-24deg);white-space:nowrap}
+.tw{overflow-x:auto}.ask{max-width:380px;margin:40px auto}.ask input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:15px}
+button{margin-top:10px;padding:9px 16px;border:0;border-radius:8px;background:var(--acc);color:#111;font-weight:700;cursor:pointer}.msg{color:var(--crit);margin-top:8px}
+.foot{color:var(--ink2);font-size:12px;margin-top:18px;text-align:center}.extra{white-space:pre-wrap;margin-top:14px}
+</style></head><body><main id="m"><p class="sub">Opening…</p></main>
+<p class="foot">Shared through ESTORA · ARCON&trade; &mdash; A Product Brand of ORCHE (PVT) LTD. &copy; 2026 ORCHE (PVT) LTD. All Rights Reserved.</p>
+<script>
+/* The link's secret is after the # — it never reaches a server log or a referrer.
+   It is sent once, in the body of a POST, to the es-share function, which
+   answers with exactly what was shared and nothing else. */
+const API='https://dxdfbkidefsktvzobqth.supabase.co/functions/v1/es-share', KEY='sb_publishable_osHqvVRKeB7J50NfUfqeQw_0L2DWqz0';
+const token=(location.hash||'').slice(1); history.replaceState(null,'',location.pathname);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const num=v=>typeof v==='number'?v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
+const M=document.getElementById('m');
+async function call(action, passcode){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({action,token,passcode})});
+  return {status:r.status, body:await r.json().catch(()=>({}))};
+}
+function ask(wrong, locked){
+  M.innerHTML=`<div class="card ask"><h1>Passcode</h1><p class="sub">This document is protected. Enter the passcode you were given.</p>
+    <form id="f"><input id="p" type="password" autocomplete="off" autofocus><button>Open</button></form>
+    ${wrong?'<p class="msg">That passcode is not right.</p>':''}${locked?'<p class="msg">Too many attempts. Try again in 15 minutes.</p>':''}</div>`;
+  document.getElementById('f').onsubmit=e=>{ e.preventDefault(); open_(document.getElementById('p').value); };
+}
+function show(d, passcode){
+  const h=d.header||{}, lines=d.lines||[], t=d.totals||{}, x=d.extra||{}, cols=(d.scope&&d.scope.fields)||[];
+  const has=k=>cols.includes(k) && lines.some(l=>l[k]!==undefined);
+  M.innerHTML=`<div class="card">${d.watermark?`<div class="wm">${esc(d.watermark)}</div>`:''}
+    <h1>${esc(h.title||'Document')}</h1><div class="sub">${esc([h.company,h.project,h.client].filter(Boolean).join(' · '))}</div>
+    <div class="sub">${esc([h.reference,h.revision,h.date,h.currency].filter(Boolean).join(' · '))}</div>
+    <div class="tw"><table><thead><tr><th>Ref</th><th>Description</th>${has('location')?'<th>Location</th>':''}${has('drawing')?'<th>Drawing</th>':''}<th class="n">Qty</th><th>Unit</th>${has('rate')?'<th class="n">Rate</th>':''}${has('amount')?'<th class="n">Amount</th>':''}</tr></thead><tbody>
+    ${lines.map(l=>`<tr><td>${esc(l.ref)}</td><td>${esc(l.description)}</td>${has('location')?`<td>${esc(l.location)}</td>`:''}${has('drawing')?`<td>${esc(l.drawing)}</td>`:''}<td class="n">${num(l.qty)}</td><td>${esc(l.unit)}</td>${has('rate')?`<td class="n">${num(l.rate)}</td>`:''}${has('amount')?`<td class="n">${num(l.amount)}</td>`:''}</tr>`).join('')}
+    ${t.subtotal!==undefined?`<tr class="tot"><td colspan="${4+(has('location')?1:0)+(has('drawing')?1:0)}">Subtotal</td><td></td><td class="n">${num(t.subtotal)}</td></tr>`:''}
+    ${t.vat!==undefined?`<tr><td colspan="${4+(has('location')?1:0)+(has('drawing')?1:0)}">${esc(t.vatName||'VAT')} ${esc(t.vatPct??'')} %</td><td></td><td class="n">${num(t.vat)}</td></tr>`:''}
+    ${t.total!==undefined?`<tr class="tot"><td colspan="${4+(has('location')?1:0)+(has('drawing')?1:0)}">Total</td><td></td><td class="n">${num(t.total)}</td></tr>`:''}
+    </tbody></table></div>
+    ${x.qualifications?`<div class="extra"><b>Qualifications</b>\n${esc(x.qualifications)}</div>`:''}${x.terms?`<div class="extra"><b>Terms</b>\n${esc(x.terms)}</div>`:''}${h.notes?`<div class="extra">${esc(h.notes)}</div>`:''}
+    ${d.download?`<button id="dl">Download PDF</button>`:''}</div>`;
+  const b=document.getElementById('dl');
+  if(b) b.onclick=async()=>{ const r=await call('download', passcode); if(r.status!==200) return alert('Not available.');
+    const bin=atob(r.body.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); a.download=r.body.name||'shared.pdf'; a.click(); };
+}
+async function open_(passcode){
+  if(!/^[A-Za-z0-9_-]{43}$/.test(token)){ M.innerHTML='<div class="card"><h1>This link is not available</h1><p class="sub">It may have expired or been withdrawn.</p></div>'; return; }
+  try{
+    const r=await call('open', passcode);
+    if(r.status===200) return show(r.body, passcode);
+    if(r.status===401) return ask(r.body.wrong, false);
+    if(r.status===429) return ask(false, true);
+    M.innerHTML='<div class="card"><h1>This link is not available</h1><p class="sub">It may have expired or been withdrawn by the sender.</p></div>';
+  }catch(e){ M.innerHTML='<div class="card"><h1>Could not open the document</h1><p class="sub">Check your connection and try again.</p></div>'; }
+}
+open_(null);
+</script></body></html>
